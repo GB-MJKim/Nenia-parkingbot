@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>주차알림봇 설정 가이드</title>
+    <!-- Tailwind CSS 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 기본 폰트 설정 (Pretendard) */
+        @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700&display=swap');
+        body { font-family: 'Pretendard', sans-serif; background-color: #F8FAFC; color: #334155; }
+        
+        /* 단계별 탭 콘텐츠 표시 애니메이션 */
+        .step-content { display: none; }
+        .step-content.active { display: block; animation: slideUp 0.4s ease-out forwards; }
+        @keyframes slideUp { 
+            from { opacity: 0; transform: translateY(15px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+
+        /* 활성화된 탭 버튼 스타일 */
+        .tab-btn.active {
+            background-color: #3B82F6; /* Tailwind blue-500 */
+            color: white;
+            border-color: #3B82F6;
+            box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.5);
+        }
+
+        /* 커스텀 체크박스 스타일 */
+        .custom-checkbox {
+            appearance: none;
+            width: 1.5rem;
+            height: 1.5rem;
+            border: 2px solid #CBD5E1;
+            border-radius: 0.375rem;
+            outline: none;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s ease-in-out;
+        }
+        .custom-checkbox:checked {
+            background-color: #10B981; /* Tailwind emerald-500 */
+            border-color: #10B981;
+        }
+        .custom-checkbox:checked::after {
+            content: '✓';
+            position: absolute;
+            color: white;
+            font-weight: bold;
+            font-size: 1rem;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+    </style>
+</head>
+<body class="antialiased pb-24 selection:bg-blue-100">
+
+    <!-- 상단 고정 네비게이션 바 -->
+    <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-sm border-b border-gray-200 px-4 py-4 shadow-sm">
+        <div class="max-w-3xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <span class="text-2xl">🚗</span>
+                <span class="font-bold text-gray-800 tracking-tight">주차봇 설정</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <span id="progress-text" class="text-sm font-semibold text-blue-600 bg-blue-50 px-3 py-1 rounded-full">완료 0%</span>
+            </div>
+        </div>
+        <!-- 프로그레스 바 영역 -->
+        <div class="max-w-3xl mx-auto w-full h-1.5 bg-gray-100 mt-3 rounded-full overflow-hidden">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-blue-400 to-blue-600 transition-all duration-700 ease-out" style="width: 0%"></div>
+        </div>
+    </nav>
+
+    <main class="max-w-3xl mx-auto px-4 mt-10 space-y-12">
+        
+        <!-- 인트로 섹션 -->
+        <section class="text-center space-y-5">
+            <div class="inline-block p-4 bg-white rounded-3xl shadow-sm border border-gray-100 mb-2">
+                <!-- 태양 P모양 아이콘 적용 -->
+                <img src="Gemini_Generated_Image_.png" onerror="this.onerror=null; this.src='https://placehold.co/120x120/eff6ff/3b82f6?text=P+Bot'" alt="Bot Icon" class="w-24 h-24 rounded-2xl mx-auto object-cover">
+            </div>
+            <h1 class="text-3xl md:text-4xl font-extrabold text-gray-900 leading-tight">
+                햇살좋은펜션<br>
+                <span class="text-blue-600">주차알림봇 시작하기</span>
+            </h1>
+            <p class="text-gray-500 md:text-lg max-w-lg mx-auto leading-relaxed">
+                매일 아침 7시, 슬랙으로 가장 빠른 주차 가능 여부를 확인하세요. 단 3분이면 모든 설정이 끝납니다!
+            </p>
+        </section>
+
+        <!-- 워크스페이스 참여 카드 -->
+        <section class="bg-gradient-to-br from-indigo-500 to-purple-600 rounded-3xl p-8 text-white shadow-lg relative overflow-hidden">
+            <div class="relative z-10 space-y-4">
+                <div class="inline-flex items-center gap-2 px-3 py-1 bg-white/20 rounded-full text-sm font-medium backdrop-blur-md">
+                    <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+                    Step 0. 필수 준비
+                </div>
+                <h2 class="text-2xl font-bold">사내 슬랙 워크스페이스 참여</h2>
+                <p class="text-indigo-100 text-sm md:text-base leading-relaxed max-w-md">
+                    알림을 받으려면 공식 슬랙 채널 입장이 필수입니다. 아직 가입하지 않으셨다면 아래 버튼을 눌러 바로 참여해 주세요.
+                </p>
+                <div class="pt-4">
+                    <a href="https://join.slack.com/t/nenia04/shared_invite/zt-3za95b51e-GpVTXFDKoi6Xo6qxaq0cpA" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 bg-white text-indigo-600 px-6 py-3.5 rounded-xl font-bold shadow-md hover:bg-gray-50 transition-colors active:scale-95 w-full md:w-auto text-center">
+                        초대 링크로 가입하기
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                    </a>
+                </div>
+            </div>
+            <!-- 장식용 배경 원형 -->
+            <div class="absolute -bottom-24 -right-24 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
+        </section>
+
+        <!-- 상세 설정 탭 인터페이스 -->
+        <section id="guide-section" class="space-y-6">
+            <div class="text-center space-y-2">
+                <h2 class="text-2xl font-bold text-gray-900">앱 설정 따라하기</h2>
+                <p class="text-gray-500 text-sm">휴대폰 슬랙 앱을 켜고 아래 순서대로 세팅해 주세요.</p>
+            </div>
+
+            <!-- 스크롤 가능한 탭 버튼 -->
+            <div class="flex overflow-x-auto pb-4 pt-2 gap-3 no-scrollbar snap-x px-1" style="-webkit-overflow-scrolling: touch;">
+                <button onclick="switchTab(1)" id="btn-tab-1" class="tab-btn active snap-center flex-none px-5 py-2.5 rounded-full border border-gray-200 bg-white text-gray-600 font-semibold text-sm transition-all shadow-sm hover:border-blue-300">1. 알림 메뉴</button>
+                <button onclick="switchTab(2)" id="btn-tab-2" class="tab-btn snap-center flex-none px-5 py-2.5 rounded-full border border-gray-200 bg-white text-gray-600 font-semibold text-sm transition-all shadow-sm hover:border-blue-300">2. 스케줄 설정</button>
+                <button onclick="switchTab(3)" id="btn-tab-3" class="tab-btn snap-center flex-none px-5 py-2.5 rounded-full border border-gray-200 bg-white text-gray-600 font-semibold text-sm transition-all shadow-sm hover:border-blue-300">3. 즉시 전송</button>
+                <button onclick="switchTab(4)" id="btn-tab-4" class="tab-btn snap-center flex-none px-5 py-2.5 rounded-full border border-gray-200 bg-white text-gray-600 font-semibold text-sm transition-all shadow-sm hover:border-blue-300">4. 문제 해결</button>
+            </div>
+
+            <!-- 탭 내용 영역 -->
+            <div class="bg-white rounded-3xl p-1 shadow-sm border border-gray-100 overflow-hidden min-h-[400px]">
+                
+                <!-- Step 1 Content -->
+                <div id="content-tab-1" class="step-content active p-6 md:p-8">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-lg">1</div>
+                        <h3 class="text-xl font-bold text-gray-900">알림 설정 진입하기</h3>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-8 items-center">
+                        <div class="space-y-4 text-gray-600 leading-relaxed">
+                            <p>스마트폰 슬랙 앱을 켜고 우측 하단 프로필을 터치하세요.</p>
+                            <ul class="space-y-3">
+                                <li class="flex items-start gap-2">
+                                    <span class="text-blue-500 font-bold">•</span>
+                                    <span>우측 하단 <b>[나 (You)]</b> 탭 선택</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-blue-500 font-bold">•</span>
+                                    <span>메뉴 상단의 <b>[알림 (Notifications)]</b> 종 모양 아이콘 선택</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="bg-[#1A1D21] rounded-2xl p-4 border border-gray-100 flex justify-center h-[400px]">
+                            <!-- '나' 탭 스크린샷 적용 -->
+                            <img src="Screenshot_20260528_215904_Slack.jpg" onerror="this.onerror=null; this.src='https://placehold.co/300x500/1A1D21/ffffff?text=Slack+Menu'" alt="슬랙 나 탭 화면" class="rounded-xl shadow-sm h-full object-contain w-full">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2 Content -->
+                <div id="content-tab-2" class="step-content p-6 md:p-8">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-lg">2</div>
+                        <h3 class="text-xl font-bold text-gray-900">아침 알림 스케줄 맞추기</h3>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-8 items-center">
+                        <div class="space-y-4 text-gray-600 leading-relaxed">
+                            <p>아침 7시에 봇이 보내는 메시지를 받기 위한 가장 중요한 설정입니다.</p>
+                            <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-r-xl">
+                                <p class="font-bold text-blue-900 mb-1">알림 스케줄 설정</p>
+                                <ul class="text-sm text-blue-800 space-y-1 mt-2">
+                                    <li>1. <b>[알림 스케줄]</b> 메뉴 진입</li>
+                                    <li>2. 요일 선택에서 <b>[평일]</b> 선택</li>
+                                    <li>3. 시작 시간을 <b>[오전 7:00]</b> 으로 변경</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="bg-[#1A1D21] rounded-2xl p-4 border border-gray-100 flex justify-center h-[400px]">
+                            <!-- '알림 일정' 스크린샷 적용 -->
+                            <img src="Screenshot_20260528_215936_Slack.jpg" onerror="this.onerror=null; this.src='https://placehold.co/300x500/1A1D21/ffffff?text=Schedule'" alt="스케줄 설정 화면" class="rounded-xl shadow-sm h-full object-contain w-full">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3 Content -->
+                <div id="content-tab-3" class="step-content p-6 md:p-8">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-lg">3</div>
+                        <h3 class="text-xl font-bold text-gray-900">모바일 즉시 전송 켜기</h3>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-8 items-center">
+                        <div class="space-y-4 text-gray-600 leading-relaxed">
+                            <p>PC가 켜져 있어도 폰으로 알람이 바로 울리게 만들어 줍니다.</p>
+                            <ul class="space-y-3">
+                                <li class="flex items-start gap-2">
+                                    <span class="text-blue-500 font-bold">•</span>
+                                    <span>알림 메뉴 하단 <b>[모바일에서 나에게 알림...]</b> 선택</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-blue-500 font-bold">•</span>
+                                    <span><b>[활성 상태인 경우에도 항상]</b> 항목으로 변경</span>
+                                </li>
+                            </ul>
+                            <p class="text-sm text-red-500 mt-4 bg-red-50 p-3 rounded-lg">
+                                ※ 이 설정을 하지 않으면 데스크톱 접속 중일 때 폰이 울리지 않아 선착순 경쟁에서 밀릴 수 있습니다!
+                            </p>
+                        </div>
+                        <div class="bg-[#1A1D21] rounded-2xl p-4 border border-gray-100 flex justify-center h-[400px]">
+                            <!-- '모바일 즉시 전송' 설정이 있는 알림메뉴 하단 스크린샷 적용 -->
+                            <img src="Screenshot_20260528_215919_Slack.jpg" onerror="this.onerror=null; this.src='https://placehold.co/300x500/1A1D21/ffffff?text=Push+Alert'" alt="즉시 전송 설정 화면" class="rounded-xl shadow-sm h-full object-contain w-full">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 4 Content -->
+                <div id="content-tab-4" class="step-content p-6 md:p-8">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 rounded-full bg-red-100 text-red-600 flex items-center justify-center font-bold text-lg">!</div>
+                        <h3 class="text-xl font-bold text-gray-900">알림이 안 온다면?</h3>
+                    </div>
+                    <div class="space-y-6 text-gray-600">
+                        <p>위 설정을 마쳤는데도 알림이 울리지 않으면 스마트폰 자체 설정을 확인하세요.</p>
+                        
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            <div class="border border-gray-200 rounded-xl p-5 hover:border-gray-300 transition-colors">
+                                <h4 class="font-bold text-gray-800 flex items-center gap-2 mb-2">
+                                    <span class="text-xl">🍎</span> 아이폰 (iOS)
+                                </h4>
+                                <p class="text-sm text-gray-500 leading-relaxed">
+                                    설정 앱 > Slack 검색 > <b>알림</b> 진입<br>
+                                    '알림 허용' 활성화 및 <b>사운드, 배지</b> 모두 켜기
+                                </p>
+                            </div>
+                            <div class="border border-gray-200 rounded-xl p-5 hover:border-gray-300 transition-colors">
+                                <h4 class="font-bold text-gray-800 flex items-center gap-2 mb-2">
+                                    <span class="text-xl">🤖</span> 안드로이드
+                                </h4>
+                                <p class="text-sm text-gray-500 leading-relaxed">
+                                    설정 앱 > 애플리케이션 > Slack > <b>알림</b> 진입<br>
+                                    '알림 허용' 활성화 및 채널별 무음 처리 해제
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 최종 점검 체크리스트 -->
+        <section class="border-t-2 border-dashed border-gray-200 pt-10">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl font-bold text-gray-900">설정 완료 체크리스트</h2>
+                <p class="text-gray-500 text-sm mt-1">모든 항목을 체크하면 완료됩니다.</p>
+            </div>
+
+            <div class="max-w-lg mx-auto space-y-4">
+                <label class="flex items-center gap-4 p-5 bg-white rounded-2xl border-2 border-transparent shadow-sm hover:shadow-md cursor-pointer transition-all hover:bg-gray-50 group">
+                    <input type="checkbox" class="custom-checkbox task-check" onchange="updateProgress()">
+                    <span class="text-gray-700 font-medium group-hover:text-blue-600 transition-colors">슬랙 앱 설치 및 로그인 완료</span>
+                </label>
+                
+                <label class="flex items-center gap-4 p-5 bg-white rounded-2xl border-2 border-transparent shadow-sm hover:shadow-md cursor-pointer transition-all hover:bg-gray-50 group">
+                    <input type="checkbox" class="custom-checkbox task-check" onchange="updateProgress()">
+                    <span class="text-gray-700 font-medium group-hover:text-blue-600 transition-colors">알림 스케줄 (평일 07:00) 설정 완료</span>
+                </label>
+                
+                <label class="flex items-center gap-4 p-5 bg-white rounded-2xl border-2 border-transparent shadow-sm hover:shadow-md cursor-pointer transition-all hover:bg-gray-50 group">
+                    <input type="checkbox" class="custom-checkbox task-check" onchange="updateProgress()">
+                    <span class="text-gray-700 font-medium group-hover:text-blue-600 transition-colors">모바일 즉시 전송 옵션 켜기 완료</span>
+                </label>
+            </div>
+
+            <!-- 축하 메시지 (진행률 100%시 표시) -->
+            <div id="success-message" class="hidden mt-12 text-center p-8 bg-emerald-50 rounded-3xl border border-emerald-100 transform transition-all">
+                <div class="text-5xl mb-4 animate-bounce">🎉</div>
+                <h3 class="text-2xl font-bold text-emerald-700 mb-2">모든 준비가 끝났습니다!</h3>
+                <p class="text-emerald-600">내일 아침 7시, 슬랙에서 봇의 첫 주차 알림을 확인하세요.</p>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="mt-20 py-8 text-center text-gray-400 text-sm border-t border-gray-100">
+        <p>© 2026 햇살좋은펜션. 안전한 출근길 되세요.</p>
+    </footer>
+
+    <script>
+        // 탭 전환 로직
+        function switchTab(tabIndex) {
+            // 모든 콘텐츠 숨기기
+            document.querySelectorAll('.step-content').forEach(el => {
+                el.classList.remove('active');
+            });
+            // 선택된 콘텐츠 보이기
+            document.getElementById(`content-tab-${tabIndex}`).classList.add('active');
+
+            // 모든 버튼 비활성화 스타일
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            // 선택된 버튼 활성화 스타일
+            document.getElementById(`btn-tab-${tabIndex}`).classList.add('active');
+        }
+
+        // 체크리스트 진행률 업데이트 로직
+        function updateProgress() {
+            const checkboxes = document.querySelectorAll('.task-check');
+            const total = checkboxes.length;
+            const checked = Array.from(checkboxes).filter(cb => cb.checked).length;
+            
+            // 퍼센트 계산
+            const percentage = Math.round((checked / total) * 100);
+            
+            // UI 업데이트
+            const progressBar = document.getElementById('progress-bar');
+            const progressText = document.getElementById('progress-text');
+            const successMessage = document.getElementById('success-message');
+
+            progressBar.style.width = `${percentage}%`;
+            progressText.innerText = `완료 ${percentage}%`;
+
+            // 진행 상태에 따른 텍스트 색상 변경
+            if(percentage === 0) {
+                progressText.className = 'text-sm font-semibold text-blue-600 bg-blue-50 px-3 py-1 rounded-full';
+            } else if (percentage < 100) {
+                progressText.className = 'text-sm font-semibold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full';
+            } else {
+                progressText.className = 'text-sm font-semibold text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full';
+            }
+
+            // 100% 달성 시 축하 메시지 표시
+            if (percentage === 100) {
+                successMessage.classList.remove('hidden');
+                // 부드러운 스크롤로 성공 메시지 보여주기
+                setTimeout(() => {
+                    successMessage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }, 100);
+            } else {
+                successMessage.classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
